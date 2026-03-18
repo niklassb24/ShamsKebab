@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sham Kebab – Odense</title>
+  <link rel="manifest" href="admin/manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── FARVER & GRUNDSTIL ─── */
+    :root {
+      --rød:    #8B0000;
+      --guld:   #C9A84C;
+      --mørk:   #1a1a1a;
+      --lys:    #f5e6c8;
+      --grå:    #2e2e2e;
+      --hvid:   #ffffff;
+      --font-display: 'Playfair Display', serif;
+      --font-body:    'Nunito', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-body); background: var(--mørk); color: var(--lys); }
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(26,26,26,0.95); backdrop-filter: blur(8px);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 24px; border-bottom: 1px solid var(--guld);
+    }
+    .nav-logo { font-family: var(--font-display); font-size: 1.4rem; color: var(--guld); }
+    .nav-links { display: flex; gap: 20px; font-size: 0.9rem; font-weight: 600; }
+    .nav-links a:hover { color: var(--guld); }
+    #cart-btn {
+      background: var(--rød); color: var(--hvid);
+      border: none; padding: 8px 18px; border-radius: 20px;
+      font-family: var(--font-body); font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; transition: background 0.2s;
+    }
+    #cart-btn:hover { background: var(--guld); color: var(--mørk); }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 70vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; padding: 60px 24px;
+      background: linear-gradient(160deg, #2a0a0a 0%, #1a1a1a 60%);
+      position: relative; overflow: hidden;
+    }
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, rgba(139,0,0,0.25) 0%, transparent 70%);
+    }
+    .hero-badge {
+      background: var(--guld); color: var(--mørk);
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;
+      padding: 4px 14px; border-radius: 20px; margin-bottom: 20px; text-transform: uppercase;
+    }
+    #hero h1 {
+      font-family: var(--font-display); font-size: clamp(2.8rem, 8vw, 5rem);
+      line-height: 1.1; color: var(--hvid); position: relative;
+    }
+    #hero h1 span { color: var(--guld); }
+    #hero p {
+      margin-top: 16px; font-size: 1.05rem; color: #ccc; max-width: 480px; position: relative;
+    }
+    .hero-cta {
+      margin-top: 32px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; position: relative;
+    }
+    .btn-primary {
+      background: var(--rød); color: var(--hvid);
+      padding: 13px 28px; border-radius: 30px; font-weight: 700; font-size: 1rem;
+      border: none; cursor: pointer; transition: transform 0.15s, background 0.2s;
+    }
+    .btn-primary:hover { background: #a00000; transform: translateY(-2px); }
+    .btn-outline {
+      border: 2px solid var(--guld); color: var(--guld);
+      padding: 11px 26px; border-radius: 30px; font-weight: 700; font-size: 1rem;
+      background: transparent; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-outline:hover { background: rgba(201,168,76,0.15); }
+
+    /* ─── SEKTION WRAPPER ─── */
+    .section { padding: 60px 24px; max-width: 900px; margin: 0 auto; }
+    .section-title {
+      font-family: var(--font-display); font-size: 2rem; color: var(--guld);
+      margin-bottom: 8px;
+    }
+    .section-sub { font-size: 0.95rem; color: #aaa; margin-bottom: 32px; }
+
+    /* ─── MENU ─── */
+    #menu-section { background: #141414; }
+    .menu-category { margin-bottom: 40px; }
+    .menu-category h3 {
+      font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--guld); border-bottom: 1px solid #333; padding-bottom: 8px; margin-bottom: 16px;
+    }
+    .menu-grid { display: grid; gap: 12px; }
+    .menu-item {
+      background: var(--grå); border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; gap: 12px;
+      transition: background 0.2s;
+    }
+    .menu-item:hover { background: #3a3a3a; }
+    .menu-item-info { flex: 1; }
+    .menu-item-info h4 { font-weight: 700; font-size: 1rem; }
+    .menu-item-info p { font-size: 0.82rem; color: #aaa; margin-top: 3px; }
+    .menu-item-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .menu-price { font-weight: 700; color: var(--guld); white-space: nowrap; }
+    .add-btn {
+      background: var(--rød); color: var(--hvid);
+      border: none; width: 30px; height: 30px; border-radius: 50%;
+      font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .add-btn:hover { background: var(--guld); color: var(--mørk); transform: scale(1.1); }
+
+    /* ─── KURV SIDEBAR ─── */
+    #cart-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200;
+    }
+    #cart-overlay.open { display: block; }
+    #cart-drawer {
+      position: fixed; top: 0; right: -100%; bottom: 0; width: min(400px, 100vw);
+      background: #1e1e1e; z-index: 201; transition: right 0.3s ease;
+      display: flex; flex-direction: column;
+    }
+    #cart-drawer.open { right: 0; }
+    .cart-header {
+      padding: 20px; border-bottom: 1px solid #333;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .cart-header h2 { font-family: var(--font-display); color: var(--guld); }
+    #close-cart { background: none; border: none; color: #aaa; font-size: 1.5rem; cursor: pointer; }
+    #close-cart:hover { color: var(--hvid); }
+    #cart-items { flex: 1; overflow-y: auto; padding: 16px; }
+    .cart-empty { text-align: center; color: #666; margin-top: 40px; font-size: 0.95rem; }
+    .cart-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--grå); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; gap: 10px;
+    }
+    .cart-row-name { font-weight: 600; font-size: 0.9rem; flex: 1; }
+    .cart-row-qty {
+      display: flex; align-items: center; gap: 8px; font-size: 0.9rem;
+    }
+    .qty-btn {
+      background: #444; border: none; color: var(--hvid);
+      width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.9rem;
+    }
+    .qty-btn:hover { background: var(--rød); }
+    .cart-row-price { font-weight: 700; color: var(--guld); white-space: nowrap; }
+    .cart-footer { padding: 20px; border-top: 1px solid #333; }
+    .cart-total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+    .cart-total span:last-child { color: var(--guld); }
+    #checkout-btn {
+      width: 100%; padding: 14px; background: var(--rød); color: var(--hvid);
+      border: none; border-radius: 30px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: background 0.2s;
+    }
+    #checkout-btn:hover { background: #a00000; }
+
+    /* ─── BESTIL FORMULAR ─── */
+    #bestil-section { background: #111; }
+    .form-grid { display: grid; gap: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #ccc; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 11px 14px; border-radius: 8px;
+      border: 1px solid #444; background: var(--grå); color: var(--lys);
+      font-family: var(--font-body); font-size: 0.95rem;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--guld);
+    }
+    .toggle-row { display: flex; gap: 12px; margin-bottom: 8px; }
+    .toggle-btn {
+      flex: 1; padding: 11px; border-radius: 8px; border: 2px solid #444;
+      background: transparent; color: #aaa; font-family: var(--font-body);
+      font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .toggle-btn.active { border-color: var(--rød); background: rgba(139,0,0,0.2); color: var(--hvid); }
+    #address-field { display: none; }
+    #form-order-summary {
+      background: var(--grå); border-radius: 10px; padding: 14px 16px; margin-bottom: 4px;
+    }
+    #form-order-summary h4 { color: var(--guld); margin-bottom: 10px; font-size: 0.9rem; }
+    .summary-line { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 5px; }
+    .summary-line.total { font-weight: 700; border-top: 1px solid #555; padding-top: 8px; margin-top: 6px; color: var(--guld); }
+    #submit-order {
+      width: 100%; padding: 15px; background: var(--rød); color: var(--hvid);
+      border: none; border-radius: 30px; font-size: 1.05rem; font-weight: 700;
+      cursor: pointer; margin-top: 6px; transition: background 0.2s;
+    }
+    #submit-order:hover { background: #a00000; }
+
+    /* ─── BEKRÆFTELSE ─── */
+    #confirmation {
+      display: none; text-align: center; padding: 60px 24px;
+      background: #111; max-width: 500px; margin: 0 auto;
+    }
+    .confirm-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    #confirmation h2 { font-family: var(--font-display); color: var(--guld); font-size: 2rem; }
+    #confirmation p { color: #aaa; margin-top: 10px; line-height: 1.6; }
+
+    /* ─── INFO SEKTION ─── */
+    #info-section { background: #141414; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+    .info-card {
+      background: var(--grå); border-radius: 12px; padding: 24px;
+      border-top: 3px solid var(--rød);
+    }
+    .info-card h3 { color: var(--guld); font-family: var(--font-display); margin-bottom: 12px; }
+    .info-card p, .info-card li { font-size: 0.9rem; color: #ccc; line-height: 1.8; }
+    .info-card ul { list-style: none; }
+    .info-card a { color: var(--guld); }
+
+    /* ─── KORT ─── */
+    #map-section { background: #111; }
+    .map-embed {
+      width: 100%; height: 300px; border-radius: 12px;
+      border: 2px solid #333; overflow: hidden; margin-top: 20px;
+    }
+    .map-embed iframe { width: 100%; height: 100%; border: none; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center; padding: 30px 24px;
+      border-top: 1px solid #2a2a2a; color: #555; font-size: 0.82rem;
+    }
+    footer span { color: var(--guld); }
+
+    /* ─── RESPONSIV ─── */
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      #hero h1 { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🌯 Sham Kebab</div>
+  <div class="nav-links">
+    <a href="#menu-section">Menu</a>
+    <a href="#bestil-section">Bestil</a>
+    <a href="#info-section">Info</a>
+  </div>
+  <button id="cart-btn" onclick="openCart()">🛒 Kurv (<span id="cart-count">0</span>)</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">⭐ 8.8 / 10 på Wolt</div>
+  <h1>Ægte smag<br/>fra <span>Odenses</span> hjerte</h1>
+  <p>Friske durumer, sprøde falafel og saftig kebab – lavet med kærlighed ved Havnegade.</p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="document.getElementById('menu-section').scrollIntoView({behavior:'smooth'})">Se menuen</button>
+    <button class="btn-outline" onclick="document.getElementById('bestil-section').scrollIntoView({behavior:'smooth'})">Bestil nu</button>
+  </div>
+</section>
+
+<!-- MENU -->
+<div id="menu-section" style="background:#141414;">
+<div class="section">
+  <h2 class="section-title">Vores menu</h2>
+  <p class="section-sub">Klik på + for at lægge varer i kurven</p>
+
+  <!-- DURUMER & WRAPS -->
+  <div class="menu-category">
+    <h3>Durumer & Wraps</h3>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Kebab Durum</h4>
+          <p>Klassisk wrap med kebabkød, salat og sauce</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">115 kr</span>
+          <button class="add-btn" onclick="addToCart('Kebab Durum', 115)">+</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Kylling Durum</h4>
+          <p>Saftig kylling med frisk salat og sauce</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">115 kr</span>
+          <button class="add-btn" onclick="addToCart('Kylling Durum', 115)">+</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Falafel Durum</h4>
+          <p>Hjemmelavet falafel, salat og tahini</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">109 kr</span>
+          <button class="add-btn" onclick="addToCart('Falafel Durum', 109)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TALLERKENER -->
+  <div class="menu-category">
+    <h3>Tallerkener</h3>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Kebab Tallerken</h4>
+          <p>Kebabkød med ris eller pommes og salat</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">129 kr</span>
+          <button class="add-btn" onclick="addToCart('Kebab Tallerken', 129)">+</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Kylling Tallerken</h4>
+          <p>Kylling med ris eller pommes og salat</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">129 kr</span>
+          <button class="add-btn" onclick="addToCart('Kylling Tallerken', 129)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BURGERE -->
+  <div class="menu-category">
+    <h3>Burgere</h3>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Cheeseburger</h4>
+          <p>Klassisk oksekødspatty med ost og salat</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">109 kr</span>
+          <button class="add-btn" onclick="addToCart('Cheeseburger', 109)">+</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Chicken Burger</h4>
+          <p>Sprød kylling med sauce og grøntsager</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">115 kr</span>
+          <button class="add-btn" onclick="addToCart('Chicken Burger', 115)">+</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Double Cheeseburger</h4>
+          <p>Dobbelt patty, dobbelt ost – det store valg</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">129 kr</span>
+          <button class="add-btn" onclick="addToCart('Double Cheeseburger', 129)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TILBEHØR -->
+  <div class="menu-category">
+    <h3>Tilbehør & Drikkevarer</h3>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Pommes Frites</h4>
+          <p>Sprøde, gyldne pommes frites</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">45 kr</span>
+          <button class="add-btn" onclick="addToCart('Pommes Frites', 45)">+</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Sodavand</h4>
+          <p>Cola, Fanta, Sprite – valgfri</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">25 kr</span>
+          <button class="add-btn" onclick="addToCart('Sodavand', 25)">+</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <h4>Børnemenu</h4>
+          <p>Lille durum + pommes frites + sodavand</p>
+        </div>
+        <div class="menu-item-right">
+          <span class="menu-price">89 kr</span>
+          <button class="add-btn" onclick="addToCart('Børnemenu', 89)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- KURV OVERLAY & DRAWER -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+<div id="cart-drawer">
+  <div class="cart-header">
+    <h2>Din kurv</h2>
+    <button id="close-cart" onclick="closeCart()">✕</button>
+  </div>
+  <div id="cart-items">
+    <p class="cart-empty">Din kurv er tom.<br/>Tilføj noget lækkert!</p>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total</span>
+      <span><span id="cart-total">0</span> kr</span>
+    </div>
+    <button id="checkout-btn" onclick="goToCheckout()">Gå til bestilling →</button>
+  </div>
+</div>
+
+<!-- BESTIL FORMULAR -->
+<div id="bestil-section" style="background:#111;">
+<div class="section">
+  <h2 class="section-title">Bestil din mad</h2>
+  <p class="section-sub">Afhentning eller levering – du vælger</p>
+
+  <div id="order-form-wrapper">
+    <!-- Kurv opsummering -->
+    <div id="form-order-summary" style="display:none;">
+      <h4>Din ordre</h4>
+      <div id="summary-lines"></div>
+    </div>
+
+    <form class="form-grid" onsubmit="submitOrder(event)">
+      <div class="form-group">
+        <label>Navn *</label>
+        <input type="text" id="f-name" placeholder="Dit fulde navn" required />
+      </div>
+      <div class="form-group">
+        <label>Telefon *</label>
+        <input type="tel" id="f-phone" placeholder="+45 xx xx xx xx" required />
+      </div>
+
+      <div class="form-group">
+        <label>Afhentning eller levering?</label>
+        <div class="toggle-row">
+          <button type="button" class="toggle-btn active" id="btn-pickup" onclick="setDelivery(false)">🏃 Afhentning</button>
+          <button type="button" class="toggle-btn" id="btn-delivery" onclick="setDelivery(true)">🛵 Levering</button>
+        </div>
+      </div>
+
+      <div class="form-group" id="address-field">
+        <label>Leveringsadresse *</label>
+        <input type="text" id="f-address" placeholder="Vejnavn, nr., by" />
+      </div>
+
+      <div class="form-group">
+        <label>Bemærkninger</label>
+        <textarea id="f-notes" rows="3" placeholder="Særlige ønsker, allergier osv."></textarea>
+      </div>
+
+      <button type="submit" id="submit-order">Afgiv bestilling</button>
+    </form>
+  </div>
+
+  <!-- Bekræftelse -->
+  <div id="confirmation">
+    <div class="confirm-icon">✅</div>
+    <h2>Tak for din bestilling!</h2>
+    <p>Ordrenummer: <strong style="color:var(--guld);font-size:1.4rem;" id="conf-ordernr"></strong></p>
+    <p style="margin-top:10px;">Vi ringer til dig på <strong id="conf-phone"></strong> for at bekræfte.<br/><br/>
+    Estimeret ventetid: <strong>20–30 min</strong></p>
+    <br/>
+    <button class="btn-primary" onclick="resetOrder()">Bestil igen</button>
+  </div>
+</div>
+</div>
+
+<!-- INFO -->
+<div id="info-section" style="background:#141414;">
+<div class="section">
+  <h2 class="section-title">Praktisk info</h2>
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>Åbningstider</h3>
+      <ul>
+        <li>Mandag – Lørdag</li>
+        <li>11:00 – 21:00</li>
+        <li style="margin-top:8px;color:#666;">Søndag: Lukket</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>Kontakt</h3>
+      <p>
+        📞 <a href="tel:+4571632562">+45 71 63 25 62</a><br/>
+        📍 Havnegade 3<br/>5000 Odense C
+      </p>
+    </div>
+    <div class="info-card">
+      <h3>Betaling</h3>
+      <p>
+        Visa · Mastercard<br/>
+        Dankort · MobilePay<br/>
+        Kontant
+      </p>
+    </div>
+    <div class="info-card">
+      <h3>Levering</h3>
+      <p>
+        Også tilgængelig via<br/>
+        <a href="https://wolt.com/en/dnk/odense/restaurant/sham-kebab" target="_blank">🔵 Wolt</a>
+      </p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- KORT -->
+<div id="map-section" style="background:#111;">
+<div class="section">
+  <h2 class="section-title">Find os</h2>
+  <p class="section-sub">Havnegade 3, 5000 Odense C</p>
+  <div class="map-embed">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2251.5!2d10.3904!3d55.3959!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x464cdfc3e1e24f61%3A0x1!2sHavnegade+3%2C+5000+Odense!5e0!3m2!1sda!2sdk!4v1"
+      allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+  </div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <span>Sham Kebab</span> · Havnegade 3, 5000 Odense C · <a href="tel:+4571632562" style="color:var(--guld);">+45 71 63 25 62</a></p>
+</footer>
+
+<!-- JAVASCRIPT – KURV & BESTILLING -->
+<script>
+  let cart = [];
+
+  // ── KURV LOGIK ──
+  function addToCart(name, price) {
+    const existing = cart.find(i => i.name === name);
+    if (existing) {
+      existing.qty++;
+    } else {
+      cart.push({ name, price, qty: 1 });
+    }
+    updateCartUI();
+    // Lille feedback animation på knappen
+    event.target.textContent = '✓';
+    setTimeout(() => event.target.textContent = '+', 600);
+  }
+
+  function changeQty(name, delta) {
+    const item = cart.find(i => i.name === name);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) cart = cart.filter(i => i.name !== name);
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cart-count').textContent = count;
+    document.getElementById('cart-total').textContent = total;
+
+    const container = document.getElementById('cart-items');
+    if (cart.length === 0) {
+      container.innerHTML = '<p class="cart-empty">Din kurv er tom.<br/>Tilføj noget lækkert!</p>';
+      return;
+    }
+    container.innerHTML = cart.map(i => `
+      <div class="cart-row">
+        <span class="cart-row-name">${i.name}</span>
+        <div class="cart-row-qty">
+          <button class="qty-btn" onclick="changeQty('${i.name}', -1)">−</button>
+          <span>${i.qty}</span>
+          <button class="qty-btn" onclick="changeQty('${i.name}', 1)">+</button>
+        </div>
+        <span class="cart-row-price">${i.price * i.qty} kr</span>
+      </div>
+    `).join('');
+  }
+
+  function openCart() {
+    document.getElementById('cart-overlay').classList.add('open');
+    document.getElementById('cart-drawer').classList.add('open');
+  }
+  function closeCart() {
+    document.getElementById('cart-overlay').classList.remove('open');
+    document.getElementById('cart-drawer').classList.remove('open');
+  }
+
+  function goToCheckout() {
+    if (cart.length === 0) { alert('Din kurv er tom!'); return; }
+    closeCart();
+    updateFormSummary();
+    document.getElementById('bestil-section').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function updateFormSummary() {
+    const summary = document.getElementById('form-order-summary');
+    const lines = document.getElementById('summary-lines');
+    if (cart.length === 0) { summary.style.display = 'none'; return; }
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    lines.innerHTML = cart.map(i =>
+      `<div class="summary-line"><span>${i.qty}× ${i.name}</span><span>${i.price * i.qty} kr</span></div>`
+    ).join('') + `<div class="summary-line total"><span>Total</span><span>${total} kr</span></div>`;
+    summary.style.display = 'block';
+  }
+
+  // ── LEVERING TOGGLE ──
+  let isDelivery = false;
+  function setDelivery(val) {
+    isDelivery = val;
+    document.getElementById('btn-pickup').classList.toggle('active', !val);
+    document.getElementById('btn-delivery').classList.toggle('active', val);
+    const addr = document.getElementById('address-field');
+    addr.style.display = val ? 'block' : 'none';
+    document.getElementById('f-address').required = val;
+  }
+
+  // ── INDSEND BESTILLING ──
+  async function submitOrder(e) {
+    e.preventDefault();
+    if (cart.length === 0) { alert('Din kurv er tom – tilføj varer fra menuen!'); return; }
+
+    const btn = document.getElementById('submit-order');
+    btn.textContent = 'Sender...';
+    btn.disabled = true;
+
+    const orderNumber = Math.floor(1000 + Math.random() * 9000);
+    const orderData = {
+      orderNumber,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      status: 'ny',
+      customer: {
+        name: document.getElementById('f-name').value,
+        phone: document.getElementById('f-phone').value,
+      },
+      delivery: isDelivery,
+      address: document.getElementById('f-address').value || '',
+      notes: document.getElementById('f-notes').value || '',
+      items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty })),
+      total: cart.reduce((s, i) => s + i.price * i.qty, 0)
+    };
+
+    try {
+      await db.collection('orders').add(orderData);
+      document.getElementById('conf-phone').textContent = orderData.customer.phone;
+      document.getElementById('conf-ordernr').textContent = orderNumber;
+      document.getElementById('order-form-wrapper').style.display = 'none';
+      document.getElementById('confirmation').style.display = 'block';
+    } catch (err) {
+      alert('Noget gik galt – prøv igen eller ring til os på +45 71 63 25 62');
+      console.error(err);
+      btn.textContent = 'Afgiv bestilling';
+      btn.disabled = false;
+    }
+  }
+
+  function resetOrder() {
+    cart = [];
+    updateCartUI();
+    document.getElementById('confirmation').style.display = 'none';
+    document.getElementById('order-form-wrapper').style.display = 'block';
+    document.getElementById('form-order-summary').style.display = 'none';
+    document.querySelector('form').reset();
+    setDelivery(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+  // ── INDSÆT DIN FIREBASE-KONFIGURATION HER ──
+  const firebaseConfig = {
+    apiKey:            "AIzaSyDh0EfMPyOCnZA4UR8ZlPWF9AbvG439v0w",
+    authDomain:        "sham-kebab.firebaseapp.com",
+    projectId:         "sham-kebab",
+    storageBucket:     "sham-kebab.firebasestorage.app",
+    messagingSenderId: "108877775755",
+    appId:             "1:108877775755:web:f79ca17d54644ec72c658e"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+</script>
+</body>
+</html>

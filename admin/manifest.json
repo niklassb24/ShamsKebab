@@ -1,0 +1,13 @@
+{
+  "name": "Sham Kebab Admin",
+  "short_name": "Sham Admin",
+  "description": "Ordrestyring for Sham Kebab",
+  "start_url": "/admin/",
+  "display": "standalone",
+  "background_color": "#1a1a1a",
+  "theme_color": "#1a1a1a",
+  "icons": [
+    { "src": "https://via.placeholder.com/192x192/8B0000/ffffff?text=SK", "sizes": "192x192", "type": "image/png" },
+    { "src": "https://via.placeholder.com/512x512/8B0000/ffffff?text=SK", "sizes": "512x512", "type": "image/png" }
+  ]
+}
