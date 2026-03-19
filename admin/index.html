@@ -123,6 +123,34 @@
       padding: 2px 8px; border-radius: 10px; margin-left: 8px;
       background: rgba(201,168,76,0.2); color: var(--guld);
     }
+    .payment-tag {
+      display: inline-block; font-size: 0.75rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 10px; margin-left: 8px;
+    }
+    .payment-tag.mobilepay { background: rgba(90,120,255,0.2); color: #8899ff; }
+    .payment-tag.kontant   { background: rgba(50,180,80,0.2);  color: #6fcf97; }
+
+    .time-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.88rem; font-weight: 800; padding: 5px 12px;
+      border-radius: 8px; margin: 8px 0;
+    }
+    .time-tag.snarest  { background: rgba(201,168,76,0.15); color: var(--guld); border: 1px solid rgba(201,168,76,0.4); }
+    .time-tag.specific { background: rgba(139,0,0,0.2);     color: #ff9090;    border: 1px solid rgba(139,0,0,0.5); }
+
+    .min-btn {
+      padding: 12px 4px; background: #3a3a3a; border: 2px solid #444;
+      border-radius: 8px; color: var(--lys); font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 1rem; cursor: pointer; transition: all 0.15s;
+    }
+    .min-btn:hover { background: var(--rød); border-color: var(--rød); color: var(--hvid); transform: scale(1.08); }
+
+    .estimated-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.85rem; font-weight: 800; padding: 4px 10px;
+      border-radius: 8px; background: rgba(26,138,58,0.2); color: #6fcf97;
+      border: 1px solid rgba(26,138,58,0.4); margin-top: 4px;
+    }
 
     .order-items { margin: 10px 0; }
     .order-item-line { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 3px 0; border-bottom: 1px solid #3a3a3a; }
@@ -180,6 +208,15 @@
 
 <!-- NOTIFIKATIONS BANNER -->
 <div id="new-order-banner">🔔 Ny ordre!</div>
+
+<!-- TIDSVALG MODAL -->
+<div id="time-modal-overlay" onclick="closeTimeModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;"></div>
+<div id="time-modal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#2e2e2e;border-radius:16px;padding:28px 24px;width:min(360px,90vw);z-index:301;border-top:3px solid var(--guld);">
+  <h3 style="color:var(--guld);font-size:1.1rem;margin-bottom:6px;">⏱ Estimeret tilberedningstid</h3>
+  <p style="color:#888;font-size:0.82rem;margin-bottom:18px;">Vælg antal minutter — kunden ser det med det samme</p>
+  <div id="min-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px;"></div>
+  <button onclick="closeTimeModal()" style="width:100%;padding:10px;background:#444;border:none;border-radius:8px;color:#aaa;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;">Annuller</button>
+</div>
 
 <!-- APP -->
 <div id="app">
@@ -333,12 +370,21 @@
       `<div class="order-item-line"><span>${i.qty}× ${i.name}</span><span>${i.price * i.qty} kr</span></div>`
     ).join('');
     const deliveryTag = o.delivery ? '<span class="delivery-tag">🛵 Levering</span>' : '<span class="delivery-tag">🏃 Afhentning</span>';
+    const paymentTag = o.paymentMethod === 'kontant'
+      ? '<span class="payment-tag kontant">💵 Kontant</span>'
+      : '<span class="payment-tag mobilepay">📱 MobilePay</span>';
+    const timeTag = (!o.requestedTime || o.requestedTime === 'snarest')
+      ? '<div class="time-tag snarest">⚡ Snarest muligt</div>'
+      : `<div class="time-tag specific">🕐 Klar kl. ${o.requestedTime}</div>`;
     const address = o.delivery && o.address ? `<div class="order-address">📍 ${o.address}</div>` : '';
     const notes   = o.notes ? `<div class="order-notes">💬 "${o.notes}"</div>` : '';
 
+    const estimatedTag = o.estimatedMinutes
+      ? `<div class="estimated-tag">✓ Modtaget – ca. ${o.estimatedMinutes} min</div>` : '';
+
     const statusLabel = { ny: 'Ny', modtaget: 'Modtaget', klar: 'Klar', afsluttet: 'Afsluttet' };
     const actions = {
-      ny:        `<button class="action-btn btn-modtaget" onclick="setStatus('${o.id}','modtaget')">✓ Modtaget</button><button class="action-btn btn-afsluttet" onclick="setStatus('${o.id}','afsluttet')">Annuller</button>`,
+      ny:        `<button class="action-btn btn-modtaget" onclick="openTimeModal('${o.id}')">✓ Modtaget</button><button class="action-btn btn-afsluttet" onclick="setStatus('${o.id}','afsluttet')">Annuller</button>`,
       modtaget:  `<button class="action-btn btn-klar" onclick="setStatus('${o.id}','klar')">🔔 Klar til afhentning</button><button class="action-btn btn-afsluttet" onclick="setStatus('${o.id}','afsluttet')">Afslut</button>`,
       klar:      `<button class="action-btn btn-afsluttet" onclick="setStatus('${o.id}','afsluttet')">✓ Afhentet / Leveret</button>`,
       afsluttet: ``
@@ -357,7 +403,10 @@
           <strong>${o.customer?.name || '–'}</strong>
           ${deliveryTag}<br/>
           <a href="tel:${o.customer?.phone}">${o.customer?.phone || ''}</a>
+          ${paymentTag}
         </div>
+        ${timeTag}
+        ${estimatedTag}
         ${address}${notes}
         <div class="order-items">${items}</div>
         <div class="order-total"><span>Total</span><span>${o.total || 0} kr</span></div>
@@ -367,6 +416,33 @@
 
   async function setStatus(id, status) {
     await db.collection('orders').doc(id).update({ status });
+  }
+
+  let pendingOrderId = null;
+
+  function openTimeModal(id) {
+    pendingOrderId = id;
+    const grid = document.getElementById('min-grid');
+    grid.innerHTML = Array.from({ length: 20 }, (_, i) => i + 1).map(n =>
+      `<button class="min-btn" onclick="confirmModtaget(${n})">${n}</button>`
+    ).join('');
+    document.getElementById('time-modal-overlay').style.display = 'block';
+    document.getElementById('time-modal').style.display = 'block';
+  }
+
+  function closeTimeModal() {
+    pendingOrderId = null;
+    document.getElementById('time-modal-overlay').style.display = 'none';
+    document.getElementById('time-modal').style.display = 'none';
+  }
+
+  async function confirmModtaget(minutes) {
+    if (!pendingOrderId) return;
+    await db.collection('orders').doc(pendingOrderId).update({
+      status: 'modtaget',
+      estimatedMinutes: minutes
+    });
+    closeTimeModal();
   }
 
   // ── BANNER ──

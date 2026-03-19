@@ -182,6 +182,12 @@
     }
     .toggle-btn.active { border-color: var(--rød); background: rgba(139,0,0,0.2); color: var(--hvid); }
     #address-field { display: none; }
+    #f-time {
+      width: 100%; padding: 11px 14px; border-radius: 8px;
+      border: 1px solid #444; background: var(--grå); color: var(--lys);
+      font-family: var(--font-body); font-size: 1rem;
+    }
+    #f-time:focus { outline: none; border-color: var(--guld); }
     #form-order-summary {
       background: var(--grå); border-radius: 10px; padding: 14px 16px; margin-bottom: 4px;
     }
@@ -464,6 +470,26 @@
       </div>
 
       <div class="form-group">
+        <label>Hvornår skal maden være klar? *</label>
+        <div class="toggle-row">
+          <button type="button" class="toggle-btn active" id="btn-snarest" onclick="setTiming('snarest')">⚡ Snarest muligt</button>
+          <button type="button" class="toggle-btn" id="btn-tidspunkt" onclick="setTiming('tidspunkt')">🕐 Vælg tidspunkt</button>
+        </div>
+        <div id="time-picker-field" style="display:none; margin-top:10px;">
+          <input type="time" id="f-time" min="11:00" max="21:00" />
+          <p id="time-hint" style="font-size:0.8rem;color:#888;margin-top:6px;"></p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Betaling</label>
+        <div class="toggle-row">
+          <button type="button" class="toggle-btn active" id="btn-mobilepay" onclick="setPayment('mobilepay')">📱 MobilePay</button>
+          <button type="button" class="toggle-btn" id="btn-kontant" onclick="setPayment('kontant')">💵 Kontant</button>
+        </div>
+      </div>
+
+      <div class="form-group">
         <label>Bemærkninger</label>
         <textarea id="f-notes" rows="3" placeholder="Særlige ønsker, allergier osv."></textarea>
       </div>
@@ -477,8 +503,10 @@
     <div class="confirm-icon">✅</div>
     <h2>Tak for din bestilling!</h2>
     <p>Ordrenummer: <strong style="color:var(--guld);font-size:1.4rem;" id="conf-ordernr"></strong></p>
-    <p style="margin-top:10px;">Vi ringer til dig på <strong id="conf-phone"></strong> for at bekræfte.<br/><br/>
-    Estimeret ventetid: <strong>20–30 min</strong></p>
+    <p style="margin-top:10px;">Vi ringer til dig på <strong id="conf-phone"></strong> for at bekræfte.</p>
+    <div id="conf-status-box" style="margin-top:18px;padding:14px 18px;border-radius:10px;background:#2e2e2e;font-size:0.95rem;">
+      <span id="conf-status-text" style="color:#aaa;">⏳ Venter på at restauranten bekræfter din ordre...</span>
+    </div>
     <br/>
     <button class="btn-primary" onclick="resetOrder()">Bestil igen</button>
   </div>
@@ -620,6 +648,41 @@
     summary.style.display = 'block';
   }
 
+  // ── TIDSPUNKT TOGGLE ──
+  let timing = 'snarest';
+  function setTiming(val) {
+    timing = val;
+    document.getElementById('btn-snarest').classList.toggle('active', val === 'snarest');
+    document.getElementById('btn-tidspunkt').classList.toggle('active', val === 'tidspunkt');
+    const field = document.getElementById('time-picker-field');
+    const input = document.getElementById('f-time');
+    if (val === 'tidspunkt') {
+      field.style.display = 'block';
+      input.required = true;
+      // Sæt minimum til nu + 20 min
+      const now = new Date();
+      now.setMinutes(now.getMinutes() + 20);
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const minTime = `${hh}:${mm}`;
+      input.min = minTime;
+      if (!input.value) input.value = minTime;
+      document.getElementById('time-hint').textContent = `Tidligst kl. ${minTime} (åbent 11:00–21:00)`;
+    } else {
+      field.style.display = 'none';
+      input.required = false;
+      input.value = '';
+    }
+  }
+
+  // ── BETALING TOGGLE ──
+  let paymentMethod = 'mobilepay';
+  function setPayment(val) {
+    paymentMethod = val;
+    document.getElementById('btn-mobilepay').classList.toggle('active', val === 'mobilepay');
+    document.getElementById('btn-kontant').classList.toggle('active', val === 'kontant');
+  }
+
   // ── LEVERING TOGGLE ──
   let isDelivery = false;
   function setDelivery(val) {
@@ -650,6 +713,8 @@
         phone: document.getElementById('f-phone').value,
       },
       delivery: isDelivery,
+      paymentMethod,
+      requestedTime: timing === 'tidspunkt' ? document.getElementById('f-time').value : 'snarest',
       address: document.getElementById('f-address').value || '',
       notes: document.getElementById('f-notes').value || '',
       items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty })),
@@ -657,11 +722,12 @@
     };
 
     try {
-      await db.collection('orders').add(orderData);
+      const docRef = await db.collection('orders').add(orderData);
       document.getElementById('conf-phone').textContent = orderData.customer.phone;
       document.getElementById('conf-ordernr').textContent = orderNumber;
       document.getElementById('order-form-wrapper').style.display = 'none';
       document.getElementById('confirmation').style.display = 'block';
+      listenToOrder(docRef);
     } catch (err) {
       alert('Noget gik galt – prøv igen eller ring til os på +45 71 63 25 62');
       console.error(err);
@@ -670,7 +736,32 @@
     }
   }
 
+  let orderUnsubscribe = null;
+  function listenToOrder(docRef) {
+    if (orderUnsubscribe) orderUnsubscribe();
+    orderUnsubscribe = docRef.onSnapshot(doc => {
+      const data = doc.data();
+      if (!data) return;
+      const box  = document.getElementById('conf-status-box');
+      const text = document.getElementById('conf-status-text');
+      if (data.status === 'modtaget' && data.estimatedMinutes) {
+        box.style.background  = 'rgba(26,138,58,0.2)';
+        box.style.border      = '1px solid rgba(26,138,58,0.5)';
+        text.style.color      = '#6fcf97';
+        text.textContent      = `✅ Bestilling modtaget! Din mad er klar om ca. ${data.estimatedMinutes} min`;
+      } else if (data.status === 'klar') {
+        box.style.background  = 'rgba(201,168,76,0.15)';
+        box.style.border      = '1px solid rgba(201,168,76,0.4)';
+        text.style.color      = '#C9A84C';
+        text.textContent      = '🔔 Din mad er klar til afhentning!';
+      }
+    }, err => {
+      console.error('Kunne ikke lytte på ordre:', err.code, err.message);
+    });
+  }
+
   function resetOrder() {
+    if (orderUnsubscribe) { orderUnsubscribe(); orderUnsubscribe = null; }
     cart = [];
     updateCartUI();
     document.getElementById('confirmation').style.display = 'none';
@@ -678,6 +769,8 @@
     document.getElementById('form-order-summary').style.display = 'none';
     document.querySelector('form').reset();
     setDelivery(false);
+    setPayment('mobilepay');
+    setTiming('snarest');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 </script>
